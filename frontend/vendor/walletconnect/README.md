@@ -12,7 +12,7 @@ suo `vendor/README.md`.
 | `signclient-2.25.0.min.js` | `@walletconnect/sign-client` 2.25.0 (+ core e utils 2.25.0), bundle esbuild, espone `window.SignClientBundle` | `3bc27e35fce1194c0a454f6ef07d210b8718152e23c76fcbfa6546a1b9d673c8` |
 | `qrcode-generator-1.4.4.js` | `qrcode-generator` 1.4.4 (MIT), `qrcode.js` del pacchetto npm | `18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780` |
 
-Caricati solo quando serve (pulsante "Connetti con UP Wallet") e con
+Caricati solo quando serve (voce "WalletConnect" nell'elenco dei wallet) e con
 **Subresource Integrity**: i valori `sha384-…` sono in
 `traceability-walletconnect.js` (`WC_SRI`, `QR_SRI`). Se un file cambia, il
 browser lo rifiuta; per aggiornarlo:

@@ -16,6 +16,7 @@
 <script src="./traceability-document-library.js"></script>
 <script src="./traceability-decode.js"></script>
 <script src="./traceability-explorer-ui.js"></script>
+<script src="./traceability-wallets.js"></script>
 <script src="./traceability-walletconnect.js"></script>
 <script src="./traceability-lot-matching.js"></script>
 <link rel="stylesheet" href="./traceability-explorer-ui.css">
@@ -90,8 +91,7 @@
       <button id="langEnBtn" class="lang-btn">EN</button>
     </div>
     <span id="connectedAddress" class="muted"></span>
-    <button id="connectBtn" class="primary" data-i18n="connect.button">Connetti Universal Profile</button>
-    <button id="connectUpWalletBtn" class="secondary" data-i18n="connect.upWallet" style="display:none;">Connetti con UP Wallet</button>
+    <button id="connectBtn" class="primary" data-i18n="connect.button">Connetti</button>
     <button id="disconnectBtn" class="secondary" data-i18n="connect.disconnect" style="display:none;">Disconnetti</button>
   </div>
 </header>
@@ -273,6 +273,8 @@ TraceabilityValidators.CONFIG.RECOGNIZED_DATE_TRAIT_TYPES_BATCH = ["Data Produzi
 // -----------------------------------------------------------------------
 const I18N = {
   it: {
+    "log.wrongNetwork": "Il wallet è collegato a una rete diversa da LUKSO: scegli LUKSO nel wallet e collegati di nuovo.",
+    "log.walletError": "Collegamento non riuscito: {msg}",
     "common.noPhotoConfirm": "Non hai scelto nessuna foto. Una registrazione non si può più modificare dopo: vuoi registrare comunque senza foto?",
     "common.clear": "Pulisci",
     "common.clearConfirm": "Svuotare il modulo? I dati inseriti e l'anteprima andranno persi.",
@@ -294,10 +296,10 @@ const I18N = {
     "batch.lotCorrected": "Codice del lotto corretto nel batch: {from} → {to}.",
     "welcome.title": "Benvenuto nel tuo pannello",
     "welcome.text": "Collega la Universal Profile della tua azienda per gestire il registro: registrare lotti e batch, collegare documenti, aggiungere delegati.",
-    "welcome.upTitle": "Estensione Universal Profile",
-    "welcome.upText": "Premi \"Connetti Universal Profile\" in alto e conferma nell'estensione di LUKSO.",
-    "welcome.uwTitle": "UP Wallet di ChainIntegrate",
-    "welcome.uwText": "Premi \"Connetti con UP Wallet\", copia il link e incollalo in \"Collega una dApp\" di UP Wallet.",
+    "welcome.upTitle": "Estensione del browser",
+    "welcome.upText": "Premi \"Connetti\" in alto e scegli il tuo wallet dall'elenco: UP Wallet di ChainIntegrate oppure l'estensione Universal Profiles di LUKSO.",
+    "welcome.uwTitle": "Telefono",
+    "welcome.uwText": "Premi \"Connetti\", scegli WalletConnect e inquadra il codice con l'app UP Wallet.",
     "welcome.guide": "Prima volta? Leggi la guida",
     "nav.home": "Home",
     "nav.guide": "Guida",
@@ -308,9 +310,8 @@ const I18N = {
     "tier.1": "Bronze",
     "tier.2": "Silver",
     "tier.3": "Gold",
-    "connect.button": "Connetti Universal Profile", "connect.connected": "Connesso",
+    "connect.button": "Connetti", "connect.connected": "Connesso",
     "connect.disconnect": "Disconnetti",
-    "connect.upWallet": "Connetti con UP Wallet",
     "log.upWalletError": "Collegamento con UP Wallet non riuscito: {msg}",
     "footer.rights": "© 2026 Chain Integrate — Tutti i diritti riservati.",
     "footer.consulting": "Servizi di consulenza in integrazione dati & blockchain a cura di ChainIntegrate",
@@ -445,6 +446,8 @@ const I18N = {
     "log.collectionUpdated": "Dati della collezione aggiornati. Riferimento dell'operazione: {tx}", "log.collectionError": "Errore nei dati della collezione: {msg}",
   },
   en: {
+    "log.wrongNetwork": "The wallet is on a network other than LUKSO: choose LUKSO in the wallet and connect again.",
+    "log.walletError": "Connection failed: {msg}",
     "common.noPhotoConfirm": "You have not chosen a photo. A record cannot be changed afterwards: register anyway without a photo?",
     "common.clear": "Clear",
     "common.clearConfirm": "Clear the form? The data entered and the preview will be lost.",
@@ -466,10 +469,10 @@ const I18N = {
     "batch.lotCorrected": "Lot code corrected in the batch: {from} → {to}.",
     "welcome.title": "Welcome to your panel",
     "welcome.text": "Connect your company's Universal Profile to manage the registry: record lots and batches, link documents, add delegates.",
-    "welcome.upTitle": "Universal Profile extension",
-    "welcome.upText": "Press \"Connect Universal Profile\" above and confirm in LUKSO's extension.",
-    "welcome.uwTitle": "ChainIntegrate's UP Wallet",
-    "welcome.uwText": "Press \"Connect with UP Wallet\", copy the link and paste it in UP Wallet's \"Connect a dApp\".",
+    "welcome.upTitle": "Browser extension",
+    "welcome.upText": "Press \"Connect\" above and pick your wallet from the list: ChainIntegrate's UP Wallet or LUKSO's Universal Profiles extension.",
+    "welcome.uwTitle": "Phone",
+    "welcome.uwText": "Press \"Connect\", choose WalletConnect and scan the code with the UP Wallet app.",
     "welcome.guide": "First time? Read the guide",
     "nav.home": "Home",
     "nav.guide": "Guide",
@@ -480,9 +483,8 @@ const I18N = {
     "tier.1": "Bronze",
     "tier.2": "Silver",
     "tier.3": "Gold",
-    "connect.button": "Connect Universal Profile", "connect.connected": "Connected",
+    "connect.button": "Connect", "connect.connected": "Connected",
     "connect.disconnect": "Disconnect",
-    "connect.upWallet": "Connect with UP Wallet",
     "log.upWalletError": "UP Wallet connection failed: {msg}",
     "footer.rights": "© 2026 Chain Integrate — All rights reserved.",
     "footer.consulting": "Data integration & blockchain consulting services by ChainIntegrate",
@@ -650,8 +652,8 @@ const CONFIG = {
   BACKEND_BASE_URL: "https://traceability.chainintegrate.it",
   // Project ID di WalletConnect (Reown) per il collegamento con UP Wallet. Non
   // è segreto (lo riceve il browser): va protetto con l'elenco dei domini
-  // ammessi nel pannello di Reown. Vuoto = pulsante "Connetti con UP Wallet"
-  // nascosto.
+  // ammessi nel pannello di Reown. Vuoto = niente voce WalletConnect
+  // nell'elenco dei wallet.
   WALLETCONNECT_PROJECT_ID: "8637086b2116ef7e5999e0fd0bcd147f", // progetto Reown condiviso con Cross_Chain
 };
 
@@ -704,19 +706,17 @@ function log(msg) {
 // -----------------------------------------------------------------------
 // Connessione UP
 // -----------------------------------------------------------------------
+// Un solo pulsante "Connetti": elenco dei wallet del browser (EIP-6963:
+// UP Wallet, Universal Profiles di LUKSO, MetaMask…) più WalletConnect per
+// l'app UP Wallet sul telefono. Mai window.ethereum alla cieca: con più wallet
+// installati si aprirebbe quello sbagliato.
 document.getElementById("connectBtn").addEventListener("click", async () => {
-  const injected = window.lukso || window.ethereum;
-  if (!injected) {
-    alert(t("log.noExtension"));
+  const choice = await TraceabilityWallets.choose({ lang: () => currentLang, walletConnect: !!CONFIG.WALLETCONNECT_PROJECT_ID });
+  if (!choice) return; // annullato
+  if (choice.kind === "injected") {
+    await connectWith(choice.provider);
     return;
   }
-  await connectWith(injected);
-});
-
-// UP Wallet (estensione del browser o app di ChainIntegrate) tramite
-// WalletConnect: stessa Universal Profile, firme confermate in UP Wallet.
-if (CONFIG.WALLETCONNECT_PROJECT_ID) document.getElementById("connectUpWalletBtn").style.display = "inline-block";
-document.getElementById("connectUpWalletBtn").addEventListener("click", async () => {
   let wcProvider;
   try {
     wcProvider = await TraceabilityWalletConnect.connect({ projectId: CONFIG.WALLETCONNECT_PROJECT_ID, lang: () => currentLang });
@@ -725,14 +725,11 @@ document.getElementById("connectUpWalletBtn").addEventListener("click", async ()
     return;
   }
   if (!wcProvider) return; // annullato
-  // Sessione chiusa da UP Wallet: si torna al punto di partenza.
-  wcProvider.on("accountsChanged", (accs) => {
-    if ((!accs || accs.length === 0) && connectedProvider === wcProvider) document.getElementById("disconnectBtn").click();
-  });
   await connectWith(wcProvider);
 });
 
 let connectedProvider = null;
+const watchedProviders = new WeakSet();
 async function connectWith(injected) {
   connectedProvider = injected;
   provider = new ethers.providers.Web3Provider(injected);
@@ -753,6 +750,21 @@ async function connectWith(injected) {
     return;
   }
 
+  // Solo LUKSO mainnet: la rete si cambia nel wallet (UP Wallet risponde 4901
+  // a wallet_switchEthereumChain), quindi qui ci si ferma con un messaggio.
+  try {
+    const { chainId } = await provider.getNetwork();
+    if (chainId !== 42) {
+      alert(t("log.wrongNetwork"));
+      connectedProvider = null;
+      return;
+    }
+  } catch (err) {
+    alert(t("log.walletError", { msg: TraceabilityErrors.friendlyMessage(err, currentLang, { tier: activeRegistryTier }) }));
+    connectedProvider = null;
+    return;
+  }
+
   signer = provider.getSigner();
   try {
     myAddress = await signer.getAddress();
@@ -761,13 +773,26 @@ async function connectWith(injected) {
     return;
   }
 
+  // Account o rete cambiati nel wallet (o sessione chiusa): si torna al punto
+  // di partenza, invece di continuare con dati non più validi.
+  if (typeof injected.on === "function" && !watchedProviders.has(injected)) {
+    watchedProviders.add(injected);
+    injected.on("accountsChanged", (accs) => {
+      if (connectedProvider !== injected) return;
+      const now = accs && accs[0] ? String(accs[0]).toLowerCase() : null;
+      if (!now || (myAddress && now !== myAddress.toLowerCase())) document.getElementById("disconnectBtn").click();
+    });
+    injected.on("chainChanged", (chainId) => {
+      if (connectedProvider === injected && String(chainId).toLowerCase() !== "0x2a") document.getElementById("disconnectBtn").click();
+    });
+  }
+
   // Nome del profilo al posto dell'indirizzo (l'indirizzo resta nel
   // suggerimento al passaggio del mouse).
   showConnectedProfile(myAddress);
   connectBtnConnected = true;
   document.getElementById("connectBtn").textContent = t("connect.connected");
   document.getElementById("connectBtn").style.display = "none";
-  document.getElementById("connectUpWalletBtn").style.display = "none";
   document.getElementById("disconnectBtn").style.display = "inline-block";
   factory = new ethers.Contract(CONFIG.FACTORY_ADDRESS, FACTORY_ABI, signer);
   document.getElementById("welcomeCard").style.display = "none";
@@ -797,7 +822,6 @@ document.getElementById("disconnectBtn").addEventListener("click", () => {
   document.getElementById("connectedAddress").title = "";
   document.getElementById("connectBtn").textContent = t("connect.button");
   document.getElementById("connectBtn").style.display = "inline-block";
-  if (CONFIG.WALLETCONNECT_PROJECT_ID) document.getElementById("connectUpWalletBtn").style.display = "inline-block";
   document.getElementById("disconnectBtn").style.display = "none";
   document.getElementById("registrySetup").style.display = "none";
   document.getElementById("app").style.display = "none";
