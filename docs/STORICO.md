@@ -2078,6 +2078,25 @@ di tutti i dati. Esploratore: nuovi parametri `type=batch|lot` (apre filtrato)
 e `token=0x…` (apre la scheda, o la scheda rapida se il filtro la nasconde),
 usati dai titoli delle card del sito. Prove in Chromium con dati simulati.
 
+## 75. Elenco dei wallet (EIP-6963) al posto dei due pulsanti
+
+UP Wallet (estensione del browser, dalla 0.2.x) si annuncia solo con EIP-6963
+(nome "UP Wallet", rdns `it.chainintegrate.upwallet`), non scrive
+`window.ethereum` e si offre solo ai siti collegati nel suo pannello "Siti
+collegati". Le pagine dell'azienda e `admin.html` hanno ora un solo pulsante
+"Connetti" che apre l'elenco dei wallet annunciati (nome e icona `data:`;
+UP Wallet per primo, l'ultimo usato in cima e ricordato in localStorage),
+più la voce WalletConnect per l'app UP Wallet sul telefono (non in admin).
+Mai `window.ethereum` o il primo annunciato, salvo il caso di nessun
+annuncio (voce "Estensione del browser" di ripiego). Se UP Wallet non è
+nell'elenco, la finestra spiega di collegare il sito nel pannello e
+ricaricare. Dopo il collegamento: controllo rete LUKSO (42; UP Wallet
+risponde 4901 a `wallet_switchEthereumChain`, quindi si avvisa e ci si
+ferma) e disconnessione automatica su `accountsChanged`/`chainChanged`.
+Modulo: `frontend/traceability-wallets.js`. Testi di WalletConnect e della
+home aggiornati per il telefono. Prove in Chromium con wallet simulati
+(UP Wallet, Universal Profiles, MetaMask, `window.ethereum`).
+
 ## 39. Punti aperti / TODO
 
 - [x] Confermare import esatti e versione `@lukso/lsp8-contracts` /

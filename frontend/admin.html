@@ -6,6 +6,7 @@
 <title>TraceabilityRegistry — Pannello ChainIntegrate</title>
 <link rel="icon" type="image/x-icon" href="./favicon.ico">
 <script src="/shared/ethers/5.7.2/ethers.umd.min.js"></script>
+<script src="./traceability-wallets.js"></script>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; }
   header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 12px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
@@ -256,8 +257,10 @@ function log(msg) {
 }
 
 document.getElementById("connectBtn").addEventListener("click", async () => {
-  const injected = window.lukso || window.ethereum;
-  if (!injected) { alert(t("log.noExtension")); return; }
+  // Elenco dei wallet del browser (EIP-6963): mai window.ethereum alla cieca.
+  const choice = await TraceabilityWallets.choose({ lang: () => currentLang, walletConnect: false });
+  if (!choice) return;
+  const injected = choice.provider;
   provider = new ethers.providers.Web3Provider(injected);
 
   let accounts;
