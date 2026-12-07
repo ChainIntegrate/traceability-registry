@@ -808,8 +808,24 @@ document.getElementById("disconnectBtn").addEventListener("click", () => {
   // va fatto da lì.
   // Con UP Wallet la sessione WalletConnect si chiude davvero (anche in UP
   // Wallet); con l'estensione LUKSO si azzera solo lo stato della pagina.
-  if (connectedProvider && connectedProvider.isUpWallet) connectedProvider.disconnect().catch(() => { /* già chiusa */ });
+  // Chiusura anche lato wallet, senza mai bloccare l'azzeramento della
+  // pagina (prima un errore qui lasciava la pagina collegata):
+  // - WalletConnect (app sul telefono): la sessione si chiude davvero;
+  // - estensioni (EIP-6963): si chiede di revocare il permesso (EIP-2255),
+  //   così il prossimo "Connetti" chiede di nuovo; chi non lo supporta lo
+  //   ignora e il collegamento si toglie dal pannello del wallet.
+  // connectedProvider si azzera prima: gli eventi che il wallet manda in
+  // risposta (accountsChanged vuoto) non ripetono la disconnessione.
+  const closing = connectedProvider;
   connectedProvider = null;
+  if (closing) {
+    try {
+      const done = closing.isWalletConnect && typeof closing.disconnect === "function"
+        ? closing.disconnect()
+        : closing.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] });
+      Promise.resolve(done).catch(() => { /* non supportato o già chiusa */ });
+    } catch (e) { /* non supportato */ }
+  }
   provider = undefined;
   signer = undefined;
   myAddress = undefined;
