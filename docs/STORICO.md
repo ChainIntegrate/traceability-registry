@@ -2097,6 +2097,19 @@ Modulo: `frontend/traceability-wallets.js`. Testi di WalletConnect e della
 home aggiornati per il telefono. Prove in Chromium con wallet simulati
 (UP Wallet, Universal Profiles, MetaMask, `window.ethereum`).
 
+## 76. "Disconnetti" bloccato con l'estensione UP Wallet
+
+Il pulsante chiamava `disconnect()` su ogni provider con `isUpWallet`,
+pensato per quello di WalletConnect: un provider d'estensione con lo stesso
+segno ma senza `disconnect()` lanciava un errore prima di azzerare la
+pagina, e il pulsante non faceva nulla. Ora si azzera sempre la pagina;
+la chiusura lato wallet è a parte e non può bloccarla: WalletConnect chiude
+la sessione (`isWalletConnect`), le estensioni ricevono
+`wallet_revokePermissions` (EIP-2255), così il prossimo "Connetti" chiede
+di nuovo (chi non lo supporta lo ignora). Prove in Chromium: con il codice
+precedente il caso si riproduce ("disconnect is not a function"), con il
+nuovo passa su tutte e tre le pagine, anche con WalletConnect.
+
 ## 39. Punti aperti / TODO
 
 - [x] Confermare import esatti e versione `@lukso/lsp8-contracts` /
