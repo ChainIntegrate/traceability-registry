@@ -215,6 +215,7 @@ node scripts/test-document-encryption.js # cifratura dei documenti e percorso up
 node scripts/test-backend-hardening.js   # limiti per IP, cache per blocco, indirizzi, liste in POST
 node scripts/test-siwe-message.js        # messaggio da firmare identico tra pagina e backend
 node scripts/test-lot-matching.js        # collegamento batch → lotti: più consegne, suggerimenti per i refusi
+node scripts/test-wallet-picker.js       # elenco wallet EIP-6963, Disconnetti, WalletConnect (Chromium + Playwright; prima cd backend && npm ci)
 ```
 
 > 🔑 **Chiave madre dei documenti.** Il backend cifra i documenti con `DOCUMENT_MASTER_KEY`: se va persa, i documenti cifrati non sono più recuperabili. Generazione, custodia, backup e recupero: [docs/CHIAVE-DOCUMENTI.md](docs/CHIAVE-DOCUMENTI.md).
